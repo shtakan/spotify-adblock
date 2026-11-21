@@ -1,0 +1,15 @@
+﻿/src-tauri/target/
+/src-tauri/gen/schemas/
+node_modules/
+/dist/
+*.msi
+*.pdb
+*.rs.bk
+EBWebView/
+/.snapshots/
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.log

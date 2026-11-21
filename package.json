@@ -1,0 +1,13 @@
+{
+  "name": "spotify-adblock",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spotify Web Player desktop app with uBlock Origin Lite",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build --bundles msi"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.6"
+  }
+}

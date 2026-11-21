@@ -1,0 +1,18 @@
+[package]
+name = "spotify-adblock"
+version = "1.0.0"
+description = "Spotify Web Player desktop app with uBlock Origin Lite"
+authors = ["shtakan"]
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = [] }
+tauri-plugin-single-instance = "=2.5.5"
+
+[profile.release]
+opt-level = "s"
+strip = true
