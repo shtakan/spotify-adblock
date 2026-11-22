@@ -52,9 +52,14 @@ fn main() {
             // Spotify signs in through popups (Google/Facebook/Apple). Let WebView2 open
             // them with the same profile so the session cookie lands in this app.
             .on_new_window(|_url, _features| tauri::webview::NewWindowResponse::Allow)
+            .decorations(false)
+            .shadow(true)
+            .theme(Some(tauri::Theme::Dark))
+            .visible(false)
             .build()?;
 
             let navigate_to = window.clone();
+            let show_fallback = window.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(EXTENSION_SETTLE_MS));
                 match SPOTIFY_URL.parse() {
@@ -64,6 +69,15 @@ fn main() {
                         }
                     }
                     Err(error) => eprintln!("[spotify-adblock] bad url: {error}"),
+                }
+            });
+            // Safety net: show the window even if the shell JS never signals ready.
+            let show_handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(4000));
+                if let Some(w) = show_handle.get_webview_window("main") {
+                    let _ = w.show();
+                    let _ = w.set_focus();
                 }
             });
 
