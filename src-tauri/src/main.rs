@@ -67,6 +67,19 @@ fn main() {
                 })
                 .build(app)?;
 
+            let drag_script = r#"
+                (function() {
+                    const bar = document.createElement('div');
+                    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;height:24px;z-index:2147483647;cursor:grab;background:rgba(0,0,0,0.01);';
+                    bar.addEventListener('mousedown', (e) => {
+                        if (e.button === 0 && window.__TAURI__) {
+                            window.__TAURI__.window.WebviewWindow.getCurrent().startDragging();
+                        }
+                    });
+                    document.body.appendChild(bar);
+                })();
+            "#;
+
             let window = WebviewWindowBuilder::new(
                 app,
                 "main",
@@ -77,6 +90,7 @@ fn main() {
             .min_inner_size(720.0, 520.0)
             .browser_extensions_enabled(true)
             .extensions_path(&extensions)
+            .initialization_script(drag_script)
             // Spotify signs in through popups (Google/Facebook/Apple). Let WebView2 open
             // them with the same profile so the session cookie lands in this app.
             .on_new_window(|_url, _features| tauri::webview::NewWindowResponse::Allow)
