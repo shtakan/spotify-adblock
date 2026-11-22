@@ -15,7 +15,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi"],
+    "targets": ["msi", "nsis"],
     "publisher": "shtakan",
     "copyright": "uBlock Origin Lite (GPL-3.0) by Raymond Hill",
     "icon": [
