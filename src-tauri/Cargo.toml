@@ -10,9 +10,13 @@ rust-version = "1.77.2"
 tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
-tauri = { version = "=2.12.7", features = [] }
+tauri = { version = "=2.12.7", features = ["tray-icon"] }
 tauri-plugin-single-instance = "=2.5.5"
+tauri-plugin-window-state = "2.5.0"
+tray-icon = { version = "0.25", features = ["serde"] }
+muda = "0.20"
 
 [profile.release]
 opt-level = "s"
 strip = true
+

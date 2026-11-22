@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 use std::time::Duration;
-use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, WebviewUrl, WebviewWindowBuilder, tray::{TrayIconBuilder, TrayIconEvent, MouseButton, MouseButtonState}, menu::{Menu, MenuItem}};
 
 const SPOTIFY_URL: &str = "https://open.spotify.com/";
 const EXTENSIONS_DIR: &str = "extensions";
@@ -28,6 +28,7 @@ fn extensions_dir(app: &tauri::AppHandle) -> PathBuf {
 
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.unminimize();
@@ -38,6 +39,33 @@ fn main() {
         .setup(|app| {
             let extensions = extensions_dir(app.handle());
             println!("[spotify-adblock] extension path: {}", extensions.display());
+
+            let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&quit_i])?;
+            let _tray = TrayIconBuilder::new()
+                .icon(app.default_window_icon().unwrap().clone())
+                .menu(&menu)
+                .show_menu_on_left_click(true)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| match event {
+                    TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    } => {
+                        let app = tray.app_handle();
+                        if let Some(window) = app.get_webview_window("main") {
+                            let _ = window.unminimize();
+                            let _ = window.show();
+                            let _ = window.set_focus();
+                        }
+                    }
+                    _ => {}
+                })
+                .build(app)?;
 
             let window = WebviewWindowBuilder::new(
                 app,
@@ -59,7 +87,7 @@ fn main() {
             .build()?;
 
             let navigate_to = window.clone();
-            let show_fallback = window.clone();
+            let _show_fallback = window.clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_millis(EXTENSION_SETTLE_MS));
                 match SPOTIFY_URL.parse() {
