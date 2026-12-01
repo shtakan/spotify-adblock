@@ -13,3 +13,8 @@ Desktop.ini
 .vscode/
 .idea/
 *.log
+
+# Signing keys — never commit (private key)
+/src-tauri/keys
+/src-tauri/keys.pub
+keys*
